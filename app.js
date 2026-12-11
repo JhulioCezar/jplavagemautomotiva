@@ -185,7 +185,7 @@ function receiptDate() {
 }
 
 function refreshReceiptPrintValues() {
-  $('[data-mirror]').forEach((mirror) => {
+  $$('[data-mirror]').forEach((mirror) => {
     const field = $('#' + mirror.dataset.mirror);
     mirror.textContent = field.selectedOptions ? field.selectedOptions[0]?.textContent ?? '' : field.value;
   });
@@ -309,7 +309,7 @@ $('#receiptTemplate').addEventListener('change', refreshReceiptPrintValues);
 $('#receiptPaid').addEventListener('change', refreshReceiptPrintValues);
 window.addEventListener('beforeprint', refreshReceiptPrintValues);
 
-$('input[name="payChoice"]').forEach((input) => input.addEventListener('change', () => {
+$$('input[name="payChoice"]').forEach((input) => input.addEventListener('change', () => {
   $('#payment').value = input.value;
 }));
 $$('.doc-tab').forEach((button) => button.addEventListener('click', () => setDocumentType(button.dataset.type)));
