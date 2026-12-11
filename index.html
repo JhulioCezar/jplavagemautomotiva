@@ -28,13 +28,13 @@
       <article class="receipt-template" id="receiptTemplate" hidden aria-label="Recibo">
         <header class="receipt-brand">
           <div class="receipt-logo"><img src="panfleto-header.jpg" alt="Logomarca JP Lavagem Automotiva"></div>
-          <div><strong>JP Lavagem Automotiva</strong><span>Atendemos em Calafate</span><span>Fale conosco (68) 99921-4250</span></div>
+          <div><strong>JP Lavagem Automotiva</strong><span>Fale conosco (68) 99921-4250</span></div>
         </header>
         <div class="receipt-details">
           <div class="receipt-heading"><h1>RECIBO</h1><label class="receipt-value"><b>R$</b><span class="receipt-field"><input id="receiptValue" aria-label="Valor do recibo" inputmode="numeric" maxlength="16"><span class="receipt-print-value" data-mirror="receiptValue"></span></span></label></div>
           <div class="receipt-party">
             <label>Recebi(emos) de <span class="receipt-field"><input id="receiptClient" aria-label="Nome do cliente" autocomplete="name" maxlength="90"><span class="receipt-print-value" data-mirror="receiptClient"></span></span></label>
-            <span class="receipt-fixed">CNPJ:<i></i></span>
+            <label class="receipt-tax-id">CNPJ/CPF: <span class="receipt-field"><input id="receiptTaxId" aria-label="CNPJ ou CPF (opcional)" inputmode="numeric" maxlength="18"><span class="receipt-print-value" data-mirror="receiptTaxId"></span></span></label>
           </div>
           <div class="receipt-fixed">Endereço<i></i></div>
           <label class="receipt-written">a importância de <span class="receipt-field"><input id="receiptWritten" aria-label="Valor por extenso" maxlength="150"><span class="receipt-print-value" data-mirror="receiptWritten"></span></span></label>
@@ -42,7 +42,7 @@
           <div class="receipt-reference"><span class="receipt-field"><input id="receiptForExtra" aria-label="Referente a, segunda linha" maxlength="115"><span class="receipt-print-value" data-mirror="receiptForExtra"></span></span></div>
           <div class="receipt-date">
             <span class="receipt-field"><input id="receiptCity" aria-label="Cidade e UF" maxlength="50"><span class="receipt-print-value" data-mirror="receiptCity"></span></span><b>,</b><span class="receipt-field"><input id="receiptDay" aria-label="Dia" inputmode="numeric" maxlength="2"><span class="receipt-print-value" data-mirror="receiptDay"></span></span><b>de</b>
-            <span class="receipt-field"><select id="receiptMonth" aria-label="Mês">
+            <span class="receipt-field receipt-month"><select id="receiptMonth" aria-label="Mês">
               <option value="01">janeiro</option>
               <option value="02">fevereiro</option>
               <option value="03">março</option>

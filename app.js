@@ -87,6 +87,7 @@ function readDocument() {
       type: documentType,
       date: receiptDate(),
       client: $('#receiptClient').value.trim(),
+      document: $('#receiptTaxId').value.trim(),
       total: parseMoney($('#receiptValue').value),
       written: $('#receiptWritten').value.trim(),
       reference: $('#receiptFor').value.trim(),
@@ -169,6 +170,7 @@ function fillReceiptModel(data) {
   $('#receiptYear').value = year;
   $('#receiptCity').value = data.city ?? 'Rio Branco-AC';
   $('#receiptClient').value = data.client ?? '';
+  $('#receiptTaxId').value = data.document ?? '';
   $('#receiptValue').value = data.total != null ? money(data.total).replace(/^R\$\s*/, '') : '';
   $('#receiptWritten').value = data.written ?? '';
   $('#receiptFor').value = data.reference ?? '';
@@ -301,6 +303,9 @@ function printDocument() {
   window.print();
 }
 
+$('#receiptTaxId').addEventListener('input', (event) => {
+  event.target.value = maskDocument(event.target.value);
+});
 $('#receiptValue').addEventListener('input', (event) => {
   event.target.value = formatMoneyInput(event.target.value);
 });
