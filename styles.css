@@ -64,16 +64,14 @@
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: .4cqw;
 }
-.receipt-details label, .receipt-fixed, .receipt-reference {
+.receipt-details label, .receipt-reference {
   display: flex;
   align-items: baseline;
   gap: .55cqw;
   min-width: 0;
 }
 .receipt-tax-id .receipt-field { font-size: 2.65cqw; }
-.receipt-details > .receipt-fixed { min-height: 5.3cqw; }
-.receipt-fixed i, .receipt-field { flex: 1; min-width: 0; border-bottom: 2px solid #111; }
-.receipt-fixed i { min-height: 1em; font-style: normal; }
+.receipt-field { flex: 1; min-width: 0; border-bottom: 2px solid #111; }
 .receipt-field {
   display: block;
   color: #a01f24;
@@ -94,6 +92,7 @@
   text-align: inherit;
 }
 .receipt-field select { appearance: none; }
+.receipt-written { margin-top: 1.1cqw; }
 .receipt-written .receipt-field {
   border: 2px solid #111;
   border-radius: 1.25cqw;
