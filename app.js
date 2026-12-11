@@ -81,6 +81,22 @@ function updateTotals() {
 }
 
 function readDocument() {
+  if (documentType === 'recibo-modelo') {
+    return {
+      number: $('#number').value,
+      type: documentType,
+      date: receiptDate(),
+      client: $('#receiptClient').value.trim(),
+      total: parseMoney($('#receiptValue').value),
+      written: $('#receiptWritten').value.trim(),
+      reference: $('#receiptFor').value.trim(),
+      referenceExtra: $('#receiptForExtra').value.trim(),
+      city: $('#receiptCity').value.trim(),
+      paid: $('#receiptPaid').checked,
+      savedAt: new Date().toISOString(),
+    };
+  }
+
   const services = $$('.service-row').map((row) => ({
     name: row.querySelector('.service-name').value.trim(),
     price: parseMoney(row.querySelector('.service-price').value),
@@ -112,6 +128,10 @@ function readDocument() {
 function setDocumentType(type) {
   documentType = type;
   $$('.doc-tab').forEach((button) => button.classList.toggle('active', button.dataset.type === type));
+  const usesModel = type === 'recibo-modelo';
+  $('#receiptTemplate').hidden = !usesModel;
+  $('#receiptConfirmation').hidden = !usesModel;
+  $('#originalTemplate').hidden = usesModel;
   $('#documentTitle').innerHTML = type === 'recibo' ? 'Recibo <span>de lavagem</span>' : 'Orçamento';
   $('#totalLabel').textContent = type === 'recibo' ? 'Total pago' : 'Total do orçamento';
 }
@@ -137,8 +157,39 @@ function fillForm(documentData = {}) {
     : defaultServices.map((name) => ({ name, price: '', selected: false }));
   services.slice(0, 5).forEach((service) => addService(service.name, service.price, !!service.selected));
   while ($$('.service-row').length < 5) addService();
+  fillReceiptModel(documentData.type === 'recibo-modelo' ? documentData : {});
   setDocumentType(documentData.type || 'recibo');
   updateTotals();
+}
+
+function fillReceiptModel(data) {
+  const [year, month, day] = (data.date || localDate()).split('-');
+  $('#receiptDay').value = day;
+  $('#receiptMonth').value = month;
+  $('#receiptYear').value = year;
+  $('#receiptCity').value = data.city ?? 'Rio Branco-AC';
+  $('#receiptClient').value = data.client ?? '';
+  $('#receiptValue').value = data.total != null ? money(data.total).replace(/^R\$\s*/, '') : '';
+  $('#receiptWritten').value = data.written ?? '';
+  $('#receiptFor').value = data.reference ?? '';
+  $('#receiptForExtra').value = data.referenceExtra ?? '';
+  $('#receiptPaid').checked = data.paid === true;
+  refreshReceiptPrintValues();
+}
+
+function receiptDate() {
+  const year = $('#receiptYear').value.trim();
+  const month = $('#receiptMonth').value;
+  const day = $('#receiptDay').value.trim().padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function refreshReceiptPrintValues() {
+  $('[data-mirror]').forEach((mirror) => {
+    const field = $('#' + mirror.dataset.mirror);
+    mirror.textContent = field.selectedOptions ? field.selectedOptions[0]?.textContent ?? '' : field.value;
+  });
+  $('#paidStamp').hidden = !$('#receiptPaid').checked;
 }
 
 function titleCase(value) {
@@ -190,7 +241,7 @@ function renderHistory() {
   const saved = historyItems();
   $('#historyList').innerHTML = saved.length ? saved.map((item, index) => (
     `<button class="history-item" data-index="${index}" type="button">`
-      + `<b>${item.type === 'recibo' ? 'Recibo' : 'Orçamento'} nº ${escapeHtml(item.number)}</b>`
+      + `<b>${({ recibo: 'Recibo', 'recibo-modelo': 'Recibo modelo', orcamento: 'Orçamento' })[item.type] || 'Documento'} nº ${escapeHtml(item.number)}</b>`
       + `<small>${escapeHtml(item.client)} · ${new Date(`${item.date}T12:00:00`).toLocaleDateString('pt-BR')}</small>`
       + `<strong>${money(item.total)}</strong></button>`
   )).join('') : '<div class="history-empty">Os documentos que você salvar aparecerão aqui.</div>';
@@ -207,15 +258,30 @@ function toast(message) {
   toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2600);
 }
 
-function requireClient() {
-  if ($('#client').value.trim()) return true;
-  toast('Informe o nome do cliente.');
-  $('#client').focus();
-  return false;
+function validateDocument() {
+  const usesModel = documentType === 'recibo-modelo';
+  const client = $(usesModel ? '#receiptClient' : '#client');
+  if (!client.value.trim()) {
+    toast('Informe o nome do cliente.');
+    client.focus();
+    return false;
+  }
+  if (usesModel) {
+    const date = receiptDate();
+    const parsed = new Date(date + 'T12:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date ||
+        date.startsWith('0000')) {
+      toast('Informe uma data válida.');
+      $('#receiptDay').focus();
+      return false;
+    }
+  }
+  return true;
 }
 
 function saveDocument() {
-  if (!requireClient()) return;
+  if (!validateDocument()) return;
   const documentData = readDocument();
   const saved = historyItems();
   if (!documentData.number.includes('/') || saved.some((item) => item.number === documentData.number)) {
@@ -231,11 +297,19 @@ function saveDocument() {
 }
 
 function printDocument() {
-  if (!requireClient()) return;
+  if (!validateDocument()) return;
   window.print();
 }
 
-$$('input[name="payChoice"]').forEach((input) => input.addEventListener('change', () => {
+$('#receiptValue').addEventListener('input', (event) => {
+  event.target.value = formatMoneyInput(event.target.value);
+});
+$('#receiptTemplate').addEventListener('input', refreshReceiptPrintValues);
+$('#receiptTemplate').addEventListener('change', refreshReceiptPrintValues);
+$('#receiptPaid').addEventListener('change', refreshReceiptPrintValues);
+window.addEventListener('beforeprint', refreshReceiptPrintValues);
+
+$('input[name="payChoice"]').forEach((input) => input.addEventListener('change', () => {
   $('#payment').value = input.value;
 }));
 $$('.doc-tab').forEach((button) => button.addEventListener('click', () => setDocumentType(button.dataset.type)));

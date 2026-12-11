@@ -16,6 +16,7 @@
       <div class="type-switch" role="group" aria-label="Tipo de documento">
         <button type="button" class="doc-tab active" data-type="recibo">Recibo</button>
         <button type="button" class="doc-tab" data-type="orcamento">Orçamento</button>
+        <button type="button" class="doc-tab" data-type="recibo-modelo">Recibo modelo</button>
       </div>
       <div class="toolbar-actions">
         <button class="button install-button" id="installPwa" type="button" hidden>⇩ Instalar app</button>
@@ -24,7 +25,44 @@
     </nav>
 
     <form id="docForm" autocomplete="on">
-      <article class="document-sheet">
+      <article class="receipt-template" id="receiptTemplate" hidden aria-label="Recibo">
+        <header class="receipt-brand">
+          <div class="receipt-logo"><img src="panfleto-header.jpg" alt="Logomarca JP Lavagem Automotiva"></div>
+          <div><strong>JP Lavagem Automotiva</strong><span>Atendemos em Calafate</span><span>Fale conosco (68) 99921-4250</span></div>
+        </header>
+        <div class="receipt-details">
+          <div class="receipt-heading"><h1>RECIBO</h1><label class="receipt-value"><b>R$</b><span class="receipt-field"><input id="receiptValue" aria-label="Valor do recibo" inputmode="numeric" maxlength="16"><span class="receipt-print-value" data-mirror="receiptValue"></span></span></label></div>
+          <div class="receipt-party">
+            <label>Recebi(emos) de <span class="receipt-field"><input id="receiptClient" aria-label="Nome do cliente" autocomplete="name" maxlength="90"><span class="receipt-print-value" data-mirror="receiptClient"></span></span></label>
+            <span class="receipt-fixed">CNPJ:<i></i></span>
+          </div>
+          <div class="receipt-fixed">Endereço<i></i></div>
+          <label class="receipt-written">a importância de <span class="receipt-field"><input id="receiptWritten" aria-label="Valor por extenso" maxlength="150"><span class="receipt-print-value" data-mirror="receiptWritten"></span></span></label>
+          <label class="receipt-reference">Referente a <span class="receipt-field"><input id="receiptFor" aria-label="Referente a, primeira linha" maxlength="115"><span class="receipt-print-value" data-mirror="receiptFor"></span></span></label>
+          <div class="receipt-reference"><span class="receipt-field"><input id="receiptForExtra" aria-label="Referente a, segunda linha" maxlength="115"><span class="receipt-print-value" data-mirror="receiptForExtra"></span></span></div>
+          <div class="receipt-date">
+            <span class="receipt-field"><input id="receiptCity" aria-label="Cidade e UF" maxlength="50"><span class="receipt-print-value" data-mirror="receiptCity"></span></span><b>,</b><span class="receipt-field"><input id="receiptDay" aria-label="Dia" inputmode="numeric" maxlength="2"><span class="receipt-print-value" data-mirror="receiptDay"></span></span><b>de</b>
+            <span class="receipt-field"><select id="receiptMonth" aria-label="Mês">
+              <option value="01">janeiro</option>
+              <option value="02">fevereiro</option>
+              <option value="03">março</option>
+              <option value="04">abril</option>
+              <option value="05">maio</option>
+              <option value="06">junho</option>
+              <option value="07">julho</option>
+              <option value="08">agosto</option>
+              <option value="09">setembro</option>
+              <option value="10">outubro</option>
+              <option value="11">novembro</option>
+              <option value="12">dezembro</option>
+            </select><span class="receipt-print-value" data-mirror="receiptMonth"></span></span>
+            <b>de</b><span class="receipt-field"><input id="receiptYear" aria-label="Ano" inputmode="numeric" maxlength="4"><span class="receipt-print-value" data-mirror="receiptYear"></span></span>
+          </div>
+          <span id="paidStamp" class="receipt-stamp" hidden>PAGO</span>
+        </div>
+      </article>
+      <label id="receiptConfirmation" hidden class="receipt-confirmation"><input type="checkbox" id="receiptPaid"> Confirmar pagamento</label>
+      <article class="document-sheet" id="originalTemplate">
         <img class="flyer-header" src="panfleto-header.jpg" alt="JP Lavagem Automotiva — Lavagem com qualidade e confiança">
         <section class="receipt-body">
           <div class="document-title-row">
